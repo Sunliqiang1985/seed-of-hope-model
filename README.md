@@ -9,6 +9,7 @@
 > 1. 代码只做文本展示，**不能数值运算**；
 > 2. 整套模型属于定性逻辑猜想，暂无实验室实验验证；
 > 3. 完整理论英文预印本已提交SSRN平台审核。
+> 4. This code supports bilingual output. Use .show(lang="cn") for Chinese, .show(lang="en") for English. No manual text modification required.
 
 ## 文件说明
 `SeedOfHope.py`  模型完整展示源码
