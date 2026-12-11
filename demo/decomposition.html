@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>希望的种子 · 通用分解演示</title>
+<style>
+:root{--hatch-widget-bg:#0b1020;--hatch-widget-surface:#151b31;--hatch-widget-surface-muted:#1d2542;
+--hatch-widget-text:#eef1ff;--hatch-widget-muted:#9aa6cc;--hatch-widget-border:#33406e;
+--hatch-widget-accent:#7cc4ff;--hatch-widget-on-accent:#06121f;--hatch-widget-shadow:rgba(0,0,0,.35)}
+body{margin:0;background:var(--hatch-widget-bg);padding:20px 14px}
+main{max-width:760px;margin:0 auto}
+footer{max-width:760px;margin:14px auto 0;color:var(--hatch-widget-muted);font-size:13px;line-height:1.6;font-family:system-ui,sans-serif}
+</style>
+</head>
+<body>
+<main>
+<style>
+*{box-sizing:border-box}
+.wrap{font-family:"Optimistic AI VF",system-ui,sans-serif;color:var(--hatch-widget-text);background:var(--hatch-widget-surface);border:1px solid var(--hatch-widget-border);border-radius:22px;padding:16px;width:100%}
+h3{margin:0 0 2px;font-size:17px}
+.sub{color:var(--hatch-widget-muted);font-size:13px;margin-bottom:10px;line-height:1.5}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.presets button{font-size:13px;padding:6px 12px}
+.inputrow{display:flex;gap:8px;margin-bottom:10px}
+.inputrow input{flex:1;font:inherit;font-size:15px;padding:9px 12px;border-radius:12px;border:1px solid var(--hatch-widget-border);background:var(--hatch-widget-surface-muted);color:var(--hatch-widget-text);min-width:0}
+.stage{position:relative;height:450px;border-radius:16px;background:var(--hatch-widget-surface-muted);overflow:hidden}
+svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);text-align:center;border-radius:14px;padding:7px 10px;border:1.5px solid var(--hatch-widget-border);background:var(--hatch-widget-surface);transition:left .7s cubic-bezier(.2,.8,.25,1),top .7s cubic-bezier(.2,.8,.25,1),opacity .5s;white-space:nowrap;box-shadow:0 2px 10px var(--hatch-widget-shadow)}
+.node .nm{font-weight:700;font-size:14px}
+.node .fm{font-size:11px;color:var(--hatch-widget-muted)}
+.whole{border-color:var(--hatch-widget-accent);border-width:2.5px;padding:12px 18px;z-index:5}
+.whole .nm{font-size:19px}
+.comp{z-index:4}
+.subn{z-index:3;padding:5px 8px}
+.subn .nm{font-size:12px}
+.snode{z-index:6;border-color:var(--hatch-widget-accent);border-style:dashed}
+.snode .nm{color:var(--hatch-widget-accent)}
+.controls{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;padding:8px 16px;border-radius:999px;border:1px solid var(--hatch-widget-border);background:var(--hatch-widget-surface);color:var(--hatch-widget-text);cursor:pointer}
+button.primary{background:var(--hatch-widget-accent);color:var(--hatch-widget-on-accent);border-color:transparent;font-weight:700}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--hatch-widget-accent)}
+.caption{margin-top:10px;font-size:14px;line-height:1.55;min-height:66px}
+.caption b{color:var(--hatch-widget-accent)}
+</style>
+<div class="wrap">
+<h3>希望的种子 · 通用分解演示</h3>
+<div class="sub">公式：X+X=XX → XX+S=SX → SX+XX=XXX → XXX 成为新的 0<br>注解：0+0=1 只是辅助理解的数字说法。把任何东西丢进来，都可以这样拆。</div>
+<div class="presets" id="presets"></div>
+<div class="inputrow">
+<input id="objInput" placeholder="丢一个东西进来，比如：汽车、细胞、公司…">
+<button class="primary" id="btnGo">分解它</button>
+</div>
+<div class="stage" id="stage"><svg class="lines" id="lines"></svg></div>
+<div class="controls">
+<button class="primary" id="btnExplode">分解</button>
+<button id="btnAssemble">组装</button>
+<input type="range" id="slider" min="0" max="100" value="0">
+</div>
+<div class="caption" id="caption"></div>
+</div>
+<script>
+const PRESETS={
+ '相机':{s1:'人',s2:'光刻机 · 设备',comps:[['镜头组',['镜片','镜筒']],['传感器',['感光元件','滤镜']],['主板',['芯片','电路']],['机身',['骨架','蒙皮']],['电池',['电芯','保护板']]]},
+ '细胞':{s1:'环境 · 营养',s2:'化学能',comps:[['细胞核',['DNA','核膜']],['线粒体',['内膜','酶']],['核糖体',['RNA','蛋白']],['细胞膜',['磷脂','通道蛋白']],['细胞质',['水','溶质']]]},
+ '水分子':{s1:'能量',s2:'电场 · 热',comps:[['氢原子',['质子','电子']],['氢原子',['质子','电子']],['氧原子',['质子','中子']],['化学键',['共用电子','极性']],['孤对电子',['电子云','角度']]]},
+ '公司':{s1:'市场 · 资本',s2:'制度 · 工具',comps:[['产品',['功能','体验']],['团队',['技能','协作']],['客户',['需求','信任']],['资金',['收入','成本']],['品牌',['口碑','渠道']]]},
+ '文明':{s1:'危机 · 机缘',s2:'自然环境',comps:[['技术',['工具','能源']],['制度',['法律','组织']],['知识',['语言','记录']],['人口',['家庭','城市']],['信仰',['神话','价值']]]}
+};
+const POS=[[22,24],[78,24],[14,66],[86,66],[50,90]];
+const stage=document.getElementById('stage'),lines=document.getElementById('lines');
+const slider=document.getElementById('slider'),caption=document.getElementById('caption');
+const presetsEl=document.getElementById('presets'),objInput=document.getElementById('objInput');
+let cur={name:'相机',data:PRESETS['相机']};
+let whole,snode,compEls=[],subEls=[];
+function mk(cls,nm,fm){const d=document.createElement('div');d.className='node '+cls;
+ d.innerHTML='<div class="nm">'+nm+'</div><div class="fm">'+fm+'</div>';stage.appendChild(d);return d;}
+function build(){
+ stage.querySelectorAll('.node').forEach(e=>e.remove());
+ whole=mk('whole',cur.name,'XXX · 新的 0');
+ snode=mk('snode','S','外力');
+ snode.style.left='50%';snode.style.top='8%';snode.style.opacity=0;
+ compEls=cur.data.comps.map(c=>mk('comp',c[0],'XXX · 新的 0'));
+ subEls=[];
+ cur.data.comps.forEach((c,i)=>{const p=POS[i];
+  c[1].forEach((s,j)=>{const dx=(j===0?-9:9),dy=(p[1]<50?-14:12);
+   subEls.push({el:mk('subn',s,'XX'),px:p[0],py:p[1],tx:Math.max(9,Math.min(91,p[0]+dx)),ty:Math.max(16,Math.min(94,p[1]+dy))});});});
+ render(+slider.value);
+}
+function lerp(a,b,t){return a+(b-a)*t;}
+function render(v){
+ const t=v/100,t2=Math.max(0,(t-0.45)/0.55);
+ whole.style.left='50%';whole.style.top='48%';
+ whole.style.opacity=t>0.85?0.25:1;
+ snode.style.opacity=(t>0.08&&t<0.92)?1:0;
+ snode.querySelector('.nm').textContent='S = '+(t<0.55?cur.data.s1:cur.data.s2);
+ snode.querySelector('.fm').textContent=t<0.55?'这一层的外力':'下一层的外力';
+ compEls.forEach((el,i)=>{const p=POS[i];
+  el.style.left=lerp(50,p[0],t)+'%';el.style.top=lerp(48,p[1],t)+'%';
+  el.style.opacity=t<0.05?0:1;});
+ subEls.forEach(s=>{
+  s.el.style.left=lerp(s.px,s.tx,t2)+'%';s.el.style.top=lerp(s.py,s.ty,t2)+'%';
+  s.el.style.opacity=t2<0.05?0:1;});
+ const W=stage.clientWidth,H=stage.clientHeight;let p='';
+ if(t>0.05)POS.forEach(q=>{p+='<line x1="'+W*0.5+'" y1="'+H*0.48+'" x2="'+W*lerp(50,q[0],t)/100+'" y2="'+H*lerp(48,q[1],t)/100+'" stroke="var(--hatch-widget-border)" stroke-width="1.5" stroke-dasharray="4 4"/>';});
+ if(t2>0.05)subEls.forEach(s=>{p+='<line x1="'+W*s.px/100+'" y1="'+H*s.py/100+'" x2="'+W*lerp(s.px,s.tx,t2)/100+'" y2="'+H*lerp(s.py,s.ty,t2)/100+'" stroke="var(--hatch-widget-border)" stroke-width="1.2" stroke-dasharray="3 3"/>';});
+ lines.innerHTML=p;
+ const n=cur.name;
+ caption.innerHTML=v<8?'<b>整体层：</b>'+n+' 走到 XXX，成为新的 0。站在上一层看，它只是一个基底单元；它自己停在这里，不能再往上进化，除非新的外力 S 出现。'
+  :v<55?'<b>第一层分解：</b>'+n+' 拆成五个部件，每一个都是 XXX、也都是新的 0，单独放着都不能进化。是外力 S（'+cur.data.s1+'）把它们组合起来，才成为 '+n+'。'
+  :'<b>第二层分解：</b>每个部件再拆，里面是停在 XX 的单元，X+X=XX 之后自己到不了 XXX。这一层的外力换成了 '+cur.data.s2+'。<b>每一层的外力都不同</b>，再往下拆结构依然同构——这就是全分支递归分解。';
+}
+let anim=null;
+function animateTo(target){cancelAnimationFrame(anim);
+ const from=+slider.value,start=performance.now();
+ function step(now){const k=Math.min(1,(now-start)/1100),e=1-Math.pow(1-k,3);
+  slider.value=from+(target-from)*e;render(+slider.value);
+  if(k<1)anim=requestAnimationFrame(step);}
+ anim=requestAnimationFrame(step);}
+function setObject(name){
+ name=(name||'').trim();if(!name)return;
+ if(PRESETS[name]){cur={name:name,data:PRESETS[name]};}
+ else{cur={name:name,data:{s1:'外部机缘',s2:'更底层的力',comps:[
+  ['结构单元',['Xa','Xb']],['能量单元',['Xc','Xd']],['信息单元',['Xe','Xf']],
+  ['边界单元',['Xg','Xh']],['连接单元',['Xi','Xj']]]}};}
+ slider.value=0;build();animateTo(100);
+}
+Object.keys(PRESETS).forEach(k=>{
+ const b=document.createElement('button');b.textContent=k;
+ b.onclick=()=>setObject(k);presetsEl.appendChild(b);});
+document.getElementById('btnGo').onclick=()=>setObject(objInput.value);
+objInput.addEventListener('keydown',e=>{if(e.key==='Enter')setObject(objInput.value);});
+document.getElementById('btnExplode').onclick=()=>animateTo(100);
+document.getElementById('btnAssemble').onclick=()=>animateTo(0);
+slider.oninput=()=>render(+slider.value);
+window.addEventListener('resize',()=>render(+slider.value));
+build();
+</script>
+
+</main>
+<footer>《希望的种子演化模型》分解演示 · 初版（2026-12-11）。本页面为模型外围演示层，不改动原模型公理、符号、铁则与理论文字。把任何东西输入进来，都可以按同一套公式分解：X+X=XX → XX+S=SX → SX+XX=XXX → XXX 成为新的 0。</footer>
+</body>
+</html>
