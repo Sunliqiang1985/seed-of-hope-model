@@ -1,4 +1,4 @@
-2.5
+"""
 《希望的种子演化模型》Seed of Hope
 原创创作者：孙莉强（S）
 版本：V2.5‑hierarchy‑restructure  2026.08
