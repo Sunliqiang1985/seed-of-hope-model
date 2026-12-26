@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>杠与升维 · 动态立体图</title>
+<style>
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6fb;color:#17202b}
+.wrap{max-width:960px;margin:0 auto;padding:20px 14px 36px}
+h1{font-size:26px;margin:6px 0 4px}.sub{color:#5a6a7d;margin:0 0 14px;line-height:1.6}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{border:1px solid #b9c6d8;background:#fff;border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer}
+button.on{background:#17202b;color:#fff}
+svg{width:100%;height:auto;background:linear-gradient(#fdfdff,#eef3fa);border-radius:18px;box-shadow:0 10px 30px rgba(30,50,80,.12)}
+text{font-size:17px;fill:#17202b}.small{font-size:14px;fill:#5a6a7d}.big{font-size:21px;font-weight:700}
+.node{fill:#fff;stroke-width:3}.fail{fill:#eef0f3;stroke:#9aa7b8;stroke-dasharray:5 4}
+.card{background:#fff;border-radius:14px;padding:14px 18px;margin-top:14px;line-height:1.75;box-shadow:0 4px 16px rgba(30,50,80,.08)}
+b.o{color:#d96c00}b.b{color:#1668c4}b.g{color:#5a6a7d}
+</style></head><body><div class="wrap">
+<h1>杠与升维：0 — 1 — 0</h1>
+<p class="sub">杠不是标点，是圈上的三段路：<b>组合 → 进化成 1 → 分解回 0</b>，光点一直在转。
+每一层成功产出 1，才升到上一层，变成<b>新的 0</b>，里面还带着下一层的内循环；失败还是 0，停在原层，不升维。</p>
+<div class="bar">
+<button class="on" onclick="show(0,this)">全部三层</button>
+<button onclick="show(1,this)">一维 · 受孕</button>
+<button onclick="show(2,this)">二维 · 出生</button>
+<button onclick="show(3,this)">三维 · 人</button>
+<button onclick="pause(this)">暂停转动</button>
+</div>
+
+<svg id="s" viewBox="0 0 900 780" role="img" aria-label="杠与升维动态立体图">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0 0L10 5L0 10z" fill="#40536b"/></marker>
+</defs>
+
+<!-- 升维箭头 -->
+<g stroke="#40536b" stroke-width="3" stroke-dasharray="7 6" fill="none">
+<path d="M92 600 L92 435" marker-end="url(#ah)"/>
+<path d="M92 390 L92 220" marker-end="url(#ah)"/>
+</g>
+<text x="18" y="525" class="small">成功</text><text x="18" y="548" class="small">才升维</text>
+<text x="18" y="310" class="small">成功</text><text x="18" y="333" class="small">才升维</text>
+
+<!-- ===== 三维：人 ===== -->
+<g id="layer3">
+<polygon points="180,185 720,185 790,255 110,255" fill="#dceaff" opacity=".65"/>
+<ellipse cx="450" cy="185" rx="260" ry="78" fill="#ffffff" fill-opacity=".55" stroke="#1668c4" stroke-width="2"/>
+<path d="M260 237 A260 78 0 0 0 640 237" fill="none" stroke="#17202b" stroke-width="4"/>
+<path d="M640 237 A260 78 0 0 0 450 107" fill="none" stroke="#d96c00" stroke-width="4"/>
+<path d="M450 107 A260 78 0 0 0 260 237" fill="none" stroke="#1668c4" stroke-width="4"/>
+<g fill="none" stroke-width="2">
+<ellipse cx="320" cy="200" rx="62" ry="20" stroke="#d96c00"/>
+<ellipse cx="450" cy="215" rx="62" ry="20" stroke="#1d8a4e"/>
+<ellipse cx="580" cy="200" rx="62" ry="20" stroke="#7a4fc4"/>
+</g>
+<text x="288" y="206" class="small">呼吸循环</text>
+<text x="418" y="221" class="small">消化循环</text>
+<text x="548" y="206" class="small">血液循环</text>
+<circle cx="260" cy="237" r="24" class="node" stroke="#17202b"/><text x="253" y="245" class="big">0</text>
+<circle cx="640" cy="237" r="24" class="node" stroke="#17202b"/><text x="633" y="245" class="big">0</text>
+<circle cx="450" cy="107" r="24" class="node" stroke="#d96c00"/><text x="443" y="115" class="big">1</text>
+<text x="205" y="285" class="small">出生的人（新 0）</text>
+<text x="575" y="285" class="small">+ 学习 / 技能</text>
+<text x="415" y="78" class="small">学生 · 职业</text>
+<text x="415" y="160" class="big">三维：人</text>
+<text x="330" y="182" class="small">最大维度，套着小维度循环</text>
+<circle r="8" fill="#d96c00"><animateMotion dur="7s" repeatCount="indefinite"
+ path="M710 185 A260 78 0 1 0 190 185 A260 78 0 1 0 710 185"/></circle>
+</g>
+
+<!-- ===== 二维：出生 ===== -->
+<g id="layer2">
+<polygon points="180,400 720,400 790,470 110,470" fill="#ffe4c7" opacity=".65"/>
+<ellipse cx="450" cy="400" rx="260" ry="78" fill="#ffffff" fill-opacity=".55" stroke="#d96c00" stroke-width="2"/>
+<path d="M260 452 A260 78 0 0 0 640 452" fill="none" stroke="#17202b" stroke-width="4"/>
+<path d="M640 452 A260 78 0 0 0 450 322" fill="none" stroke="#d96c00" stroke-width="4"/>
+<path d="M450 322 A260 78 0 0 0 260 452" fill="none" stroke="#1668c4" stroke-width="4"/>
+<ellipse cx="450" cy="415" rx="95" ry="27" fill="none" stroke="#5a6a7d" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="385" cy="430" r="11" class="node" stroke="#5a6a7d"/><text x="380" y="436" class="small">0</text>
+<circle cx="515" cy="430" r="11" class="node" stroke="#5a6a7d"/><text x="510" y="436" class="small">0</text>
+<circle cx="450" cy="388" r="11" class="node" stroke="#d96c00"/><text x="445" y="394" class="small">1</text>
+<text x="392" y="462" class="small">一维内循环</text>
+<circle cx="260" cy="452" r="24" class="node" stroke="#17202b"/><text x="253" y="460" class="big">0</text>
+<circle cx="640" cy="452" r="24" class="node" stroke="#17202b"/><text x="633" y="460" class="big">0</text>
+<circle cx="450" cy="322" r="24" class="node" stroke="#d96c00"/><text x="443" y="330" class="big">1</text>
+<text x="190" y="500" class="small">受孕体（新 0）</text>
+<text x="552" y="500" class="small">+ 十月怀胎营养</text>
+<text x="425" y="293" class="small">出生</text>
+<text x="405" y="375" class="big">二维：出生</text>
+<circle r="8" fill="#d96c00"><animateMotion dur="8s" repeatCount="indefinite"
+ path="M710 400 A260 78 0 1 0 190 400 A260 78 0 1 0 710 400"/></circle>
+<rect x="735" y="385" width="150" height="58" rx="12" class="fail"/>
+<text x="752" y="410" class="small">未出生</text>
+<text x="752" y="433" class="small">0+0=0 · 不升维</text>
+</g>
+
+<!-- ===== 一维：受孕 ===== -->
+<g id="layer1">
+<polygon points="180,615 720,615 790,685 110,685" fill="#e2e8f2" opacity=".8"/>
+<ellipse cx="450" cy="615" rx="260" ry="78" fill="#ffffff" fill-opacity=".6" stroke="#40536b" stroke-width="2"/>
+<path d="M260 667 A260 78 0 0 0 640 667" fill="none" stroke="#17202b" stroke-width="4"/>
+<path d="M640 667 A260 78 0 0 0 450 537" fill="none" stroke="#d96c00" stroke-width="4"/>
+<path d="M450 537 A260 78 0 0 0 260 667" fill="none" stroke="#1668c4" stroke-width="4"/>
+<circle cx="260" cy="667" r="24" class="node" stroke="#17202b"/><text x="253" y="675" class="big">0</text>
+<circle cx="640" cy="667" r="24" class="node" stroke="#17202b"/><text x="633" y="675" class="big">0</text>
+<circle cx="450" cy="537" r="24" class="node" stroke="#d96c00"/><text x="443" y="545" class="big">1</text>
+<text x="230" y="715" class="small">精子</text>
+<text x="615" y="715" class="small">卵子</text>
+<text x="425" y="508" class="small">受孕</text>
+<text x="405" y="600" class="big">一维：受孕</text>
+<text x="425" y="700" class="small">组合</text>
+<text x="672" y="600" class="small">进化</text>
+<text x="190" y="600" class="small">分解</text>
+<circle r="8" fill="#d96c00"><animateMotion dur="9s" repeatCount="indefinite"
+ path="M710 615 A260 78 0 1 0 190 615 A260 78 0 1 0 710 615"/></circle>
+<rect x="735" y="600" width="150" height="58" rx="12" class="fail"/>
+<text x="752" y="625" class="small">未受孕 · 共生组合</text>
+<text x="752" y="648" class="small">0+0=0 · 不升维</text>
+</g>
+</svg>
+
+<div class="card">
+<b>怎么看这张图</b><br>
+一维：精子 0 + 卵子 0，<b class="o">组合、进化</b>成受孕 1；未受孕就是 0+0=0，共生组合转圈，不升维。<br>
+二维：受孕成功就升一层，受孕体变成<b>新的 0</b>，里面还带着一维的内循环；再 + 十月怀胎营养 = 出生 1，未出生 = 0，第一步成、第二步败。<br>
+三维：人是最大的维度，里面套着呼吸、消化、血液这些小维度循环，哪个小循环停了，人就分解回 0。再往上人 + 学习 = 学生、+ 技能 = 职业，还是同一条路：<b class="b">成功才升维，升维变新 0，新 0 带内循环</b>。
+</div>
+</div>
+<script>
+function show(n,btn){
+ document.querySelectorAll('.bar button').forEach(b=>b.classList.remove('on'));
+ btn.classList.add('on');
+ [1,2,3].forEach(i=>{
+   document.getElementById('layer'+i).style.opacity = (n===0||n===i)?1:.14;
+ });
+}
+let paused=false;
+function pause(btn){
+ const s=document.getElementById('s');
+ paused=!paused;
+ if(paused){s.pauseAnimations();btn.textContent='继续转动';}
+ else{s.unpauseAnimations();btn.textContent='暂停转动';}
+}
+</script></body></html>
